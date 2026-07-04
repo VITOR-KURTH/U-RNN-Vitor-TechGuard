@@ -1,0 +1,72 @@
+# U-RNN — Nowcasting de Inundações Urbanas
+**Vítor Kurth Vasconcellos Ferreira**  
+Americas TechGuard | UniSENAI | Julho 2026
+
+---
+
+## Objetivo
+
+Adaptação e execução do modelo U-RNN (Cao et al., Journal of Hydrology 2025) para nowcasting de inundações urbanas em alta resolução espaço-temporal. O notebook demonstra o pipeline completo: carregamento de dados reais, inferência com pesos pré-treinados e visualização dos resultados.
+
+---
+
+## Referências
+
+- Artigo: https://doi.org/10.1016/j.jhydrol.2025.133117  
+- GitHub oficial: https://github.com/holmescao/U-RNN  
+- Dataset suplementar: https://figshare.com/articles/dataset/Supplementary_data_of_U-RNN/28082549
+
+---
+
+## Requisitos
+
+- Python 3.11  
+- NVIDIA GPU com CUDA (testado com GTX 1650 4GB + CUDA 12.1)
+
+---
+
+## Como executar
+
+```bash
+# 1. Clonar o repositório
+git clone https://github.com/holmescao/U-RNN.git
+cd U-RNN/code
+
+# 2. Criar e ativar o ambiente virtual
+py -3.11 -m venv venv
+source venv/Scripts/activate  # Windows
+
+# 3. Instalar PyTorch com CUDA 12.1
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# 4. Instalar dependências
+pip install -r requirements.txt
+pip install "numpy<2.0" huggingface_hub ipykernel
+
+# 5. Registrar o kernel no Jupyter
+python -m ipykernel install --user --name=urnn-venv --display-name "U-RNN (venv)"
+
+# 6. Abrir o notebook
+code notebooks/nowcasting_urnn_vitorkurth.ipynb
+```
+
+Selecionar o kernel **U-RNN (venv)** e executar todas as células em ordem.
+
+---
+
+## Evidências geradas
+
+| Arquivo | Descrição |
+|---|---|
+| `outputs/flood_groundtruth.png` | Evolução temporal do ground truth (t=0, 12, 24, 35 min) |
+| `outputs/comparacao_urnn_vs_groundtruth.png` | Comparação espacial Ground Truth vs U-RNN |
+| `outputs/hidrograma.png` | Hidrograma — profundidade média ao longo do tempo |
+
+---
+
+## Decisões técnicas
+
+- **Pesos pré-treinados:** devido à limitação de VRAM (4GB), o treinamento do zero foi inviável, foram utilizados os pesos oficiais do UrbanFlood24 Lite (location1).
+- **Dataset lite (128×128):** compatível com hardware modesto; o dataset full-res (500×500) exige GPUs de alto desempenho.
+- **Python 3.11:** Versão Python estável
+- **Interpolação da chuva:** os dados de chuva do evento demo possuem 18 passos temporais, interpolados para 36 passos para compatibilidade com o modelo.
